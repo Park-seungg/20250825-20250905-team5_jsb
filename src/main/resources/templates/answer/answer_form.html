@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>답변 폼</title>
+</head>
+<body>
+<div class="container">
+    <form th:action method="post" th:object="${answerForm}">
+        <div>
+            <label th:for="content">내용</label>
+            <textarea th:field="*{content}"></textarea>
+            <div th:if="${#fields.hasErrors('content')}" th:errors="*{content}">Content Error</div>
+        </div>
+        <button type="submit">저장하기</button>
+    </form>
+</div>
+</body>
+</html>

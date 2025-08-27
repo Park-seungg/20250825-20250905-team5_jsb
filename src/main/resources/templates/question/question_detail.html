@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <title>질문 상세</title>
+</head>
+<body>
+<div class="container">
+    <h2 th:text="${question.subject}"></h2>
+    <div>
+        <div>
+            <label>내용</label>
+            <div th:text="${question.content}"></div>
+        </div>
+        <div>
+            <label>작성일시</label>
+            <div th:text="${#temporals.format(question.createDate, 'yyyy-MM-dd HH:mm')}"></div>
+        </div>
+        <div>
+            <a th:if="${question.author.username == #authentication.name}" th:href="@{/question/modify/{id}(id=${question.id})}" class="btn btn-primary">수정</a>
+            <a th:if="${question.author.username == #authentication.name}" th:href="@{/question/delete/{id}(id=${question.id})}" class="btn btn-danger">삭제</a>
+        </div>
+    </div>
+    <hr />
+    <div>
+        <h3>답변 목록</h3>
+        <div th:each="answer : ${question.answerList}">
+            <div>
+                <label>내용</label>
+                <div th:text="${answer.content}"></div>
+            </div>
+            <div>
+                <label>작성일시</label>
+                <div th:text="${#temporals.format(answer.createDate, 'yyyy-MM-dd HH:mm')}"></div>
+            </div>
+            <div>
+                <a th:if="${answer.author.username == #authentication.name}" th:href="@{/answer/modify/{id}(id=${answer.id})}" class="btn btn-primary">수정</a>
+                <a th:if="${answer.author.username == #authentication.name}" th:href="@{/answer/delete/{id}(id=${answer.id})}" class="btn btn-danger">삭제</a>
+            </div>
+            <hr />
+        </div>
+        <form th:action="@{/answer/create/{id}(id=${question.id})}" th:object="${answerForm}" method="post" sec:authorize="isAuthenticated()">
+            <input type="hidden" th:field="*{content}" value="dummy" />
+            <div>
+                <label th:for="content">답변 내용</label>
+                <textarea th:field="*{content}"></textarea>
+                <div th:if="${#fields.hasErrors('content')}" th:errors="*{content}">Content Error</div>
+            </div>
+            <button type="submit">답변등록</button>
+        </form>
+        <div sec:authorize="isAnonymous()">
+            답변을 등록하려면 <a th:href="@{/user/login}">로그인</a>해주세요.
+        </div>
+    </div>
+</div>
+</body>
+</html>
